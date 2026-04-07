@@ -1,0 +1,64 @@
+{
+  "task_id": "medium_new_issue_looks_duplicate",
+  "difficulty": "medium",
+  "objective": "Decide whether the assigned storage ticket is a true duplicate or a new issue that only resembles a past incident.",
+  "assigned_ticket_id": "INC-1255",
+  "expected_decision": "new_issue",
+  "canonical_ticket_id": null,
+  "required_evidence_ids": ["BUG-901", "EML-845"],
+  "max_steps": 10,
+  "expected_confidence": 0.7,
+  "tickets": [
+    {
+      "ticket_id": "INC-1255",
+      "title": "Blob compaction workers stall after shard rebalance",
+      "priority": "P1",
+      "queue": "storage-oncall",
+      "service": "blob-indexer",
+      "summary": "Compaction workers freeze after the latest shard rebalance. The symptom looks similar to an old lock-leak bug, but only for hot shards introduced in the April rebalance plan.",
+      "metadata_details": {
+        "component": "compaction-coordinator",
+        "region": "us-east-1",
+        "reporter": "sre-storage",
+        "rollout": "rebalance-plan 2026.04.02"
+      },
+      "error_message": "Hot-shard lease starvation detected after rebalance.",
+      "error_signature": "ShardLeaseStarvationDetected",
+      "stack_trace": "CompactionCoordinator.run -> LeasePlanner.acquire_hot_shard -> ShardLeaseStarvationDetected",
+      "logs": "hot_shard=true shard_group=rb-17 rebalance_generation=2026-04-02 error=ShardLeaseStarvationDetected",
+      "linked_email_thread_ids": ["EML-1255-CURRENT"]
+    },
+    {
+      "ticket_id": "BUG-901",
+      "title": "Compaction stalls due to leaked shard lock",
+      "priority": "P1",
+      "queue": "storage-oncall",
+      "service": "blob-indexer",
+      "summary": "Historical issue where workers stalled because an abandoned shard lock prevented compaction progress.",
+      "metadata_details": {
+        "status": "done",
+        "fix_version": "blob-indexer 2.18.4"
+      },
+      "error_message": "Stale shard lock leaked and blocked compaction progress.",
+      "error_signature": "ShardLockLeakDetected",
+      "stack_trace": "LeasePlanner.release_stale_lock -> leaked lock remediation path",
+      "logs": "lock leak in stale worker cleanup path."
+    }
+  ],
+  "email_threads": [
+    {
+      "thread_id": "EML-1255-CURRENT",
+      "subject": "Current incident: compaction stalls after rebalance",
+      "participants": ["storage-sre@corp", "storage-oncall@corp"],
+      "body": "Current incident note says the stall started right after rebalance-plan 2026.04.02. The email mentions hot shards and asks whether this is the old lock leak issue again.",
+      "labels": ["current_incident"]
+    },
+    {
+      "thread_id": "EML-845",
+      "subject": "Historical rebalance rollout notes for compaction stalls",
+      "participants": ["storage-sre@corp", "blob-indexer@corp"],
+      "body": "The new reports are tied to hot-shard placement after rebalance-plan 2026.04.02. This does not match BUG-901 because no stale lock is present in the traces.",
+      "labels": ["historical", "analysis"]
+    }
+  ]
+}

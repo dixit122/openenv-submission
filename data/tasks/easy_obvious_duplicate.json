@@ -1,0 +1,88 @@
+{
+  "task_id": "easy_obvious_duplicate",
+  "difficulty": "easy",
+  "objective": "Determine whether the assigned payments ticket is a duplicate and cite the canonical ticket plus supporting evidence.",
+  "assigned_ticket_id": "INC-1042",
+  "expected_decision": "duplicate",
+  "canonical_ticket_id": "BUG-873",
+  "required_evidence_ids": ["BUG-873", "EML-771"],
+  "max_steps": 10,
+  "expected_confidence": 0.85,
+  "tickets": [
+    {
+      "ticket_id": "INC-1042",
+      "title": "Checkout 500 when VAT currency is omitted",
+      "priority": "P2",
+      "queue": "payments-oncall",
+      "service": "payments-api",
+      "summary": "Merchants in EU storefronts report HTTP 500 failures during checkout when orders are created without an explicit VAT currency.",
+      "metadata_details": {
+        "component": "tax-computation",
+        "region": "eu-west-1",
+        "reporter": "merchant-support",
+        "rollout": "checkout-ui 2026.03.28"
+      },
+      "error_message": "Tax computation failed because the VAT currency field was null.",
+      "error_signature": "TaxComputationNullCurrencyError",
+      "stack_trace": "TaxCalculator.compute -> TaxContext.from_order -> raise TaxComputationNullCurrencyError('currency missing')",
+      "logs": "request_id=chk-991 service=payments-api feature=vat-refresh error=TaxComputationNullCurrencyError currency=null",
+      "linked_email_thread_ids": ["EML-1042-CURRENT"]
+    },
+    {
+      "ticket_id": "BUG-873",
+      "title": "Tax engine crashes when VAT currency is null",
+      "priority": "P2",
+      "queue": "payments-oncall",
+      "service": "payments-api",
+      "summary": "Previous March incident caused by orders missing tax currency after partner payload normalization.",
+      "metadata_details": {
+        "status": "done",
+        "fix_version": "payments-api 5.14.2",
+        "owner": "tax-platform"
+      },
+      "error_message": "Tax computation failed because the VAT currency field was null.",
+      "error_signature": "TaxComputationNullCurrencyError",
+      "stack_trace": "TaxCalculator.compute -> TaxContext.from_order -> raise TaxComputationNullCurrencyError('currency missing')",
+      "logs": "incident recap references missing VAT currency and remediation via payload fallback."
+    },
+    {
+      "ticket_id": "BUG-812",
+      "title": "Checkout timeout during tax quote retries",
+      "priority": "P3",
+      "queue": "payments-oncall",
+      "service": "payments-api",
+      "summary": "Slow retries in the tax quote path under partner timeout conditions.",
+      "metadata_details": {
+        "status": "done",
+        "owner": "checkout-runtime"
+      },
+      "error_message": "Tax quote retries exceeded the timeout budget.",
+      "error_signature": "TaxQuoteRetryTimeout",
+      "stack_trace": "RetryingTaxClient.fetch_quote -> timeout after 5 attempts",
+      "logs": "timeout spikes after downstream tax-provider latency bursts."
+    }
+  ],
+  "email_threads": [
+    {
+      "thread_id": "EML-1042-CURRENT",
+      "subject": "Current incident: checkout 500 after VAT refresh",
+      "participants": ["merchant-support@corp", "payments-oncall@corp"],
+      "body": "Current merchant escalation says EU checkout requests fail with HTTP 500 right after the VAT refresh. Support copied the error text 'Tax computation failed because the VAT currency field was null.' but did not link any historical incident.",
+      "labels": ["current_incident", "customer_impact"]
+    },
+    {
+      "thread_id": "EML-771",
+      "subject": "Historical duplicate thread: checkout 500 due to missing VAT currency",
+      "participants": ["merchant-support@corp", "tax-platform@corp"],
+      "body": "Support confirmed the failure matches BUG-873 exactly. Tax-platform asked on-call to mark new reports as duplicates until checkout-ui ships the null-currency guard.",
+      "labels": ["historical", "duplicate"]
+    },
+    {
+      "thread_id": "EML-632",
+      "subject": "Historical thread: tax quote provider timeouts",
+      "participants": ["sre@corp", "payments-oncall@corp"],
+      "body": "Timeout spike unrelated to null currency errors.",
+      "labels": ["historical"]
+    }
+  ]
+}

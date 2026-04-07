@@ -1,0 +1,80 @@
+{
+  "task_id": "hard_regression_not_duplicate",
+  "difficulty": "hard",
+  "objective": "Resolve whether the assigned search ranking incident is a regression of a closed duplicate or a materially new issue after the latest model rollout.",
+  "assigned_ticket_id": "INC-1314",
+  "expected_decision": "new_issue",
+  "canonical_ticket_id": null,
+  "required_evidence_ids": ["BUG-450", "EML-901"],
+  "max_steps": 10,
+  "expected_confidence": 0.75,
+  "tickets": [
+    {
+      "ticket_id": "INC-1314",
+      "title": "Ranking quality collapses for locale-aware queries after reranker v3",
+      "priority": "P1",
+      "queue": "search-quality",
+      "service": "query-reranker",
+      "summary": "Relevance drops sharply for multilingual queries after enabling reranker v3. The symptom superficially resembles a historic locale normalization bug, but only manifests when the new neural scorer is enabled.",
+      "metadata_details": {
+        "component": "locale-features",
+        "region": "global",
+        "reporter": "search-sre",
+        "rollout": "reranker-v3 2026.04.04"
+      },
+      "error_message": "Locale embeddings are missing in the reranker v3 feature set.",
+      "error_signature": "LocaleEmbeddingFeatureMissing",
+      "stack_trace": "RerankerV3.score -> LocaleFeatureAssembler.build -> LocaleEmbeddingFeatureMissing",
+      "logs": "scorer=reranker-v3 locale=ja-JP missing_feature=locale_embedding path=neural scorer fallback disabled",
+      "linked_email_thread_ids": ["EML-1314-CURRENT"]
+    },
+    {
+      "ticket_id": "BUG-450",
+      "title": "Locale normalization strips market suffixes in classic ranker",
+      "priority": "P1",
+      "queue": "search-quality",
+      "service": "query-reranker",
+      "summary": "Older bug in the classic ranker path where locale suffixes were stripped before retrieval.",
+      "metadata_details": {
+        "status": "done",
+        "fix_version": "ranker 7.9.1"
+      },
+      "error_message": "Classic ranker dropped locale suffixes during normalization.",
+      "error_signature": "LocaleSuffixNormalizationError",
+      "stack_trace": "ClassicRanker.normalize_locale -> LocaleSuffixNormalizationError",
+      "logs": "classic ranker locale suffix bug fixed in 2025."
+    },
+    {
+      "ticket_id": "EXP-112",
+      "title": "Reranker v3 launch checklist",
+      "priority": "P3",
+      "queue": "search-quality",
+      "service": "query-reranker",
+      "summary": "Experiment ticket for reranker-v3 rollout and launch gates.",
+      "metadata_details": {
+        "status": "closed",
+        "owner": "ranking-platform"
+      },
+      "error_message": "Launch checklist for reranker v3.",
+      "error_signature": "N/A",
+      "stack_trace": "N/A",
+      "logs": "launch gate tracker for locale features."
+    }
+  ],
+  "email_threads": [
+    {
+      "thread_id": "EML-1314-CURRENT",
+      "subject": "Current incident: locale-aware queries collapse after reranker v3",
+      "participants": ["search-sre@corp", "search-quality@corp"],
+      "body": "Current incident note says multilingual search quality dropped right after reranker-v3 rollout. The email asks if this could be the old locale normalization bug, but points out the neural scorer path is now involved.",
+      "labels": ["current_incident"]
+    },
+    {
+      "thread_id": "EML-901",
+      "subject": "Historical reranker-v3 locale regression triage",
+      "participants": ["ranking-platform@corp", "search-sre@corp"],
+      "body": "Ranking-platform confirmed BUG-450 is not the right canonical ticket. The regression appears only in reranker-v3 where locale embeddings are absent from the neural feature set.",
+      "labels": ["historical", "analysis"]
+    }
+  ]
+}

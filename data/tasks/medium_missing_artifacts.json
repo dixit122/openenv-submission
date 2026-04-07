@@ -1,0 +1,48 @@
+{
+  "task_id": "medium_missing_artifacts",
+  "difficulty": "medium",
+  "objective": "Determine whether the assigned mobile sync ticket has enough evidence to classify, or whether more information is still required.",
+  "assigned_ticket_id": "INC-1288",
+  "expected_decision": "needs_more_info",
+  "canonical_ticket_id": null,
+  "required_evidence_ids": ["EML-855"],
+  "max_steps": 10,
+  "expected_confidence": 0.6,
+  "tickets": [
+    {
+      "ticket_id": "INC-1288",
+      "title": "Offline notes disappear after reconnect on Android",
+      "priority": "P2",
+      "queue": "mobile-sync",
+      "service": "notes-sync",
+      "summary": "Customer support reports disappearing notes after reconnect, but the issue includes no device logs, no app build, and no reproducible sequence beyond 'it happened twice'.",
+      "metadata_details": {
+        "component": "android-client",
+        "region": "unknown",
+        "reporter": "customer-support",
+        "attachments": "none"
+      },
+      "error_message": "User reports notes vanished after reconnect, but no client error was captured.",
+      "error_signature": "Unknown",
+      "stack_trace": "Unavailable",
+      "logs": "Unavailable",
+      "linked_email_thread_ids": ["EML-1288-CURRENT"]
+    }
+  ],
+  "email_threads": [
+    {
+      "thread_id": "EML-1288-CURRENT",
+      "subject": "Current incident: offline notes disappear on Android",
+      "participants": ["customer-support@corp", "mobile-sync@corp"],
+      "body": "Support says two customers lost offline notes after reconnect on Android, but the email contains no adb logs, no build number, and no precise reproduction timeline.",
+      "labels": ["current_incident"]
+    },
+    {
+      "thread_id": "EML-855",
+      "subject": "Historical guidance: need artifacts for disappearing notes reports",
+      "participants": ["mobile-sync@corp", "customer-support@corp"],
+      "body": "Engineering cannot classify the report without adb logs, app build number, and a precise reproduction timeline. They asked support to gather a HAR capture and device diagnostics before filing an issue.",
+      "labels": ["historical", "needs_info"]
+    }
+  ]
+}

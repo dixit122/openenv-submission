@@ -1,0 +1,64 @@
+{
+  "task_id": "easy_email_verification",
+  "difficulty": "easy",
+  "objective": "Use the current ticket plus historical search to determine whether the assigned auth ticket is misrouted and identify the proper owner.",
+  "assigned_ticket_id": "INC-1180",
+  "expected_decision": "misrouted",
+  "canonical_ticket_id": null,
+  "required_evidence_ids": ["OPS-220", "EML-804"],
+  "max_steps": 10,
+  "expected_confidence": 0.8,
+  "tickets": [
+    {
+      "ticket_id": "INC-1180",
+      "title": "2FA enrollment mails are bouncing for new SSO tenants",
+      "priority": "P2",
+      "queue": "identity-support",
+      "service": "notifications-mailer",
+      "summary": "The support queue received a bug claiming SSO tenants cannot finish 2FA enrollment because the verification email never arrives.",
+      "metadata_details": {
+        "component": "email-routing",
+        "tenant_type": "sso-enterprise",
+        "reporter": "identity-csm",
+        "suspected_owner": "identity-platform"
+      },
+      "error_message": "Mailer provider rejected the SSO enrollment alias.",
+      "error_signature": "MailerProviderAliasRejected",
+      "stack_trace": "NotificationDispatch.send_verification -> MailerAdapter.enqueue -> MailerProviderAliasRejected",
+      "logs": "service=notifications-mailer alias=sso-enroll@corp error=MailerProviderAliasRejected",
+      "linked_email_thread_ids": ["EML-1180-CURRENT"]
+    },
+    {
+      "ticket_id": "OPS-220",
+      "title": "Messaging infra alias policy blocks sso-enroll mailbox",
+      "priority": "P2",
+      "queue": "messaging-infra",
+      "service": "notifications-mailer",
+      "summary": "Messaging team owns alias provisioning for tenant-specific enroll addresses and already tracks the provider rejection issue.",
+      "metadata_details": {
+        "status": "in_progress",
+        "owner": "messaging-infra"
+      },
+      "error_message": "Mailer provider rejected the alias because the routing policy was not provisioned.",
+      "error_signature": "MailerProviderAliasRejected",
+      "stack_trace": "AliasPolicyValidator.validate -> reject alias 'sso-enroll'",
+      "logs": "routing policy update in messaging-infra caused provider rejection."
+    }
+  ],
+  "email_threads": [
+    {
+      "thread_id": "EML-1180-CURRENT",
+      "subject": "Current incident: SSO enrollment mail failures",
+      "participants": ["identity-support@corp", "identity-csm@corp"],
+      "body": "Current escalation says enterprise SSO users never receive the 2FA enrollment email. The support note only includes the error text 'Mailer provider rejected the SSO enrollment alias.' and asks whether identity-platform owns the bug.",
+      "labels": ["current_incident"]
+    },
+    {
+      "thread_id": "EML-804",
+      "subject": "Historical owner check for SSO enrollment mail failures",
+      "participants": ["messaging-infra@corp", "identity-support@corp"],
+      "body": "Messaging-infra confirmed this is their rollout regression. They asked identity-support to reroute new tickets to OPS-220 instead of filing identity bugs.",
+      "labels": ["historical", "owner_confirmed"]
+    }
+  ]
+}

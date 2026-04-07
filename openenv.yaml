@@ -1,0 +1,112 @@
+spec_version: 1
+name: incident_triage_env
+type: space
+runtime: fastapi
+app: server.app:app
+port: 8000
+tasks:
+  - id: easy_email_verification
+    difficulty: easy
+    objective: Use the current ticket plus historical search to determine whether the assigned auth ticket is misrouted and identify the proper owner.
+    grader:
+      type: deterministic_server_side
+      implementation: grading.resolution:grade_resolution
+      success_threshold: 0.75
+      score_range:
+        min: 0.01
+        max: 0.99
+      reward_range:
+        min: 0.0
+        max: 1.0
+      criteria:
+        - decision correctness
+        - canonical ticket correctness when applicable
+        - evidence coverage
+        - confidence calibration
+      notes:
+        - Efficiency bonus affects terminal reward only and does not change final_score.
+        - Step shaping rewards are applied inside the environment server.
+  - id: easy_obvious_duplicate
+    difficulty: easy
+    objective: Determine whether the assigned payments ticket is a duplicate and cite the canonical ticket plus supporting evidence.
+    grader:
+      type: deterministic_server_side
+      implementation: grading.resolution:grade_resolution
+      success_threshold: 0.75
+      score_range:
+        min: 0.01
+        max: 0.99
+      reward_range:
+        min: 0.0
+        max: 1.0
+      criteria:
+        - decision correctness
+        - canonical ticket correctness when applicable
+        - evidence coverage
+        - confidence calibration
+      notes:
+        - Efficiency bonus affects terminal reward only and does not change final_score.
+        - Step shaping rewards are applied inside the environment server.
+  - id: medium_missing_artifacts
+    difficulty: medium
+    objective: Determine whether the assigned mobile sync ticket has enough evidence to classify, or whether more information is still required.
+    grader:
+      type: deterministic_server_side
+      implementation: grading.resolution:grade_resolution
+      success_threshold: 0.75
+      score_range:
+        min: 0.01
+        max: 0.99
+      reward_range:
+        min: 0.0
+        max: 1.0
+      criteria:
+        - decision correctness
+        - canonical ticket correctness when applicable
+        - evidence coverage
+        - confidence calibration
+      notes:
+        - Efficiency bonus affects terminal reward only and does not change final_score.
+        - Step shaping rewards are applied inside the environment server.
+  - id: medium_new_issue_looks_duplicate
+    difficulty: medium
+    objective: Decide whether the assigned storage ticket is a true duplicate or a new issue that only resembles a past incident.
+    grader:
+      type: deterministic_server_side
+      implementation: grading.resolution:grade_resolution
+      success_threshold: 0.75
+      score_range:
+        min: 0.01
+        max: 0.99
+      reward_range:
+        min: 0.0
+        max: 1.0
+      criteria:
+        - decision correctness
+        - canonical ticket correctness when applicable
+        - evidence coverage
+        - confidence calibration
+      notes:
+        - Efficiency bonus affects terminal reward only and does not change final_score.
+        - Step shaping rewards are applied inside the environment server.
+  - id: hard_regression_not_duplicate
+    difficulty: hard
+    objective: Resolve whether the assigned search ranking incident is a regression of a closed duplicate or a materially new issue after the latest model rollout.
+    grader:
+      type: deterministic_server_side
+      implementation: grading.resolution:grade_resolution
+      success_threshold: 0.75
+      score_range:
+        min: 0.01
+        max: 0.99
+      reward_range:
+        min: 0.0
+        max: 1.0
+      criteria:
+        - decision correctness
+        - canonical ticket correctness when applicable
+        - evidence coverage
+        - confidence calibration
+      notes:
+        - Efficiency bonus affects terminal reward only and does not change final_score.
+        - Step shaping rewards are applied inside the environment server.
