@@ -10,7 +10,7 @@ from pathlib import Path
 
 DEFAULT_API_BASE_URL = "https://router.huggingface.co/v1"
 DEFAULT_IMAGE_NAME = "incident-triage-env:latest"
-DEFAULT_MODEL_NAME = "gpt-oss-120b"
+DEFAULT_MODEL_NAME = "openai/gpt-oss-120b"
 DEFAULT_BENCHMARK = "incident_triage_env"
 SUCCESS_SCORE_THRESHOLD = 0.75
 TRUTHY_VALUES = {"1", "true", "yes", "on"}
@@ -44,7 +44,11 @@ class InferenceConfig:
 
     @property
     def model_label(self) -> str:
-        return "hardcoded-reference" if self.flow_mode == FlowMode.HARDCODED else self.model_name
+        return (
+            "hardcoded-reference"
+            if self.flow_mode == FlowMode.HARDCODED
+            else self.model_name
+        )
 
 
 def get_api_key() -> str | None:
@@ -98,7 +102,9 @@ def parse_flow_mode(value: str | None) -> FlowMode:
         return FlowMode(resolved)
     except ValueError as exc:
         supported = ", ".join(mode.value for mode in FlowMode)
-        raise ValueError(f"Unsupported flow mode '{resolved}'. Expected one of: {supported}") from exc
+        raise ValueError(
+            f"Unsupported flow mode '{resolved}'. Expected one of: {supported}"
+        ) from exc
 
 
 def resolve_flow_mode(value: str | None, *, has_api_key: bool) -> FlowMode:
@@ -116,14 +122,20 @@ def load_config(args: argparse.Namespace) -> InferenceConfig:
     env_debug = os.getenv("DEBUG", "").strip().lower() in TRUTHY_VALUES
     report_path = Path(args.report).expanduser() if args.report else None
     api_key = get_api_key()
-    flow_mode = resolve_flow_mode(args.flow or env_flow, has_api_key=api_key is not None)
+    flow_mode = resolve_flow_mode(
+        args.flow or env_flow, has_api_key=api_key is not None
+    )
 
     if flow_mode == FlowMode.MODEL and api_key is None:
         raise ValueError("Model flow requires HF_TOKEN or API_KEY.")
 
     return InferenceConfig(
-        benchmark=os.getenv("BENCHMARK") or os.getenv("INCIDENT_TRIAGE_BENCHMARK") or DEFAULT_BENCHMARK,
-        image_name=os.getenv("LOCAL_IMAGE_NAME") or os.getenv("IMAGE_NAME") or DEFAULT_IMAGE_NAME,
+        benchmark=os.getenv("BENCHMARK")
+        or os.getenv("INCIDENT_TRIAGE_BENCHMARK")
+        or DEFAULT_BENCHMARK,
+        image_name=os.getenv("LOCAL_IMAGE_NAME")
+        or os.getenv("IMAGE_NAME")
+        or DEFAULT_IMAGE_NAME,
         api_key=api_key,
         api_base_url=(os.getenv("API_BASE_URL") or get_default_base_url()).rstrip("/"),
         model_name=os.getenv("MODEL_NAME") or DEFAULT_MODEL_NAME,
